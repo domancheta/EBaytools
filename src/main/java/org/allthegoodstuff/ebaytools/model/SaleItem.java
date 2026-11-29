@@ -21,6 +21,8 @@ public class SaleItem {
     private final IntegerProperty bids;
     private final ObjectProperty<LocalDateTime> endTime;
     private final ObjectProperty<LocalDateTime> startTime;
+    private final ObjectProperty<byte[]> imageBytes;
+
     // TODO: add properties for and add for db as well:
     // description
     // high/winning bidder (this will be hidden partially or completely for protection of users - maybe don't include)
@@ -31,7 +33,7 @@ public class SaleItem {
     // others?
 
     public SaleItem(String itemID, String title, String description, String seller, BigDecimal price, int bids,
-                    LocalDateTime endTime, LocalDateTime startTime) {
+                    LocalDateTime endTime, LocalDateTime startTime, byte[] imageBytes) {
         this.itemID = new SimpleStringProperty(itemID);
         this.title = new SimpleStringProperty(title);
         this.description = new SimpleStringProperty( description );
@@ -40,6 +42,7 @@ public class SaleItem {
         this.bids = new SimpleIntegerProperty(bids);
         this.endTime = new SimpleObjectProperty<>(endTime);
         this.startTime = new SimpleObjectProperty<>(startTime);
+        this.imageBytes = new SimpleObjectProperty<>(imageBytes);
     }
 
     public String getItemID() {
@@ -136,6 +139,18 @@ public class SaleItem {
 
     public ObjectProperty<LocalDateTime> endTimeProperty() {
         return endTime;
+    }
+
+    public byte[] getImageBytes() {
+        return imageBytes.get();
+    }
+
+    public void setImageBytes(byte[] imageBytes) {
+        this.imageBytes.set(imageBytes);
+    }
+
+    public ObjectProperty<byte[]> imageBytesProperty() {
+        return imageBytes;
     }
 
 }

@@ -34,7 +34,8 @@ public class DatabaseTest {
         try {
 
             int rows = db.insertSaleItemRow( testid, "another thing", "stuf stuff", "mr. sales",
-                    new BigDecimal(3.99), 5,LocalDateTime.now().toString(), LocalDateTime.now().toString());
+                    new BigDecimal(3.99), 5,LocalDateTime.now().toString(), LocalDateTime.now().toString(),
+                    new byte[]{1,2,3,4,5});
             Assertions.assertEquals(1, rows);
         }
         finally {

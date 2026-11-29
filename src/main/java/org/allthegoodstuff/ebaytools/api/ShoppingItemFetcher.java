@@ -17,6 +17,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Iterator;
@@ -41,28 +43,88 @@ public class ShoppingItemFetcher {
                 DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
     private final Logger logger = LogManager.getLogger("GLOBAL");
 
-    private ShoppingConfig shoppingConfig;
+    private final ShoppingConfig shoppingConfig;
+    private final Clock clock;
+    private final Object accessTokenLock = new Object();
+    private volatile OAuth20Service oauthService;
+    private volatile OAuth2AccessToken accessToken;
+    private volatile Instant accessTokenExpiresAt;
 
     public ShoppingItemFetcher(ShoppingConfig shoppingConfig) {
+        this(shoppingConfig, Clock.systemUTC());
+    }
+
+    ShoppingItemFetcher(ShoppingConfig shoppingConfig, Clock clock) {
         this.shoppingConfig = shoppingConfig;
+        this.clock = clock;
+    }
+
+    private OAuth20Service getOAuthService() {
+        OAuth20Service service = oauthService;
+        if (service == null) {
+            synchronized (accessTokenLock) {
+                service = oauthService;
+                if (service == null) {
+                    service = new ServiceBuilder(shoppingConfig.appID())
+                            .apiSecret(shoppingConfig.certID())
+                            .defaultScope("https://api.ebay.com/oauth/api_scope")
+                            .build(EbayApi20.instance());
+                    oauthService = service;
+                }
+            }
+        }
+        return service;
+    }
+
+    private OAuth2AccessToken getAccessToken() throws Exception {
+        Instant now = clock.instant();
+        OAuth2AccessToken token = accessToken;
+        if (token != null && accessTokenExpiresAt != null && now.isBefore(accessTokenExpiresAt)) {
+            return token;
+        }
+
+        synchronized (accessTokenLock) {
+            now = clock.instant();
+            token = accessToken;
+            if (token != null && accessTokenExpiresAt != null && now.isBefore(accessTokenExpiresAt)) {
+                return token;
+            }
+
+            OAuth20Service service = getOAuthService();
+            token = service.getAccessTokenClientCredentialsGrant();
+            accessToken = token;
+
+            Integer expiresIn = token.getExpiresIn();
+            accessTokenExpiresAt = expiresIn == null
+                    ? clock.instant().plusSeconds(7200)
+                    : clock.instant().plusSeconds(expiresIn);
+            return token;
+        }
+    }
+
+    //todo: modify this a bit more (cheated and copy/pasted this from google)
+    private byte[] downloadImageBytes(String imageUrl) throws Exception {
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest imgRequest = HttpRequest.newBuilder()
+                .uri(URI.create(imageUrl))
+                .GET()
+                .build();
+
+        HttpResponse<byte[]> imgResponse = client.send(imgRequest, HttpResponse.BodyHandlers.ofByteArray());
+        if (imgResponse.statusCode() == 200) {
+            return imgResponse.body(); // Ready to store in a SQLite BLOB or JavaFX Image
+        }
+        throw new RuntimeException("Failed to fetch image: HTTP " + imgResponse.statusCode());
     }
 
     public FetchItemResult getSingleItem(String itemID) throws Exception {
 
         String uri = ShoppingAPIUriBuilder.getSingleItemURI(itemID);
 
-        String clientID = shoppingConfig.appID();
-        String clientSecret = shoppingConfig.certID();
-
-        OAuth20Service service = new ServiceBuilder(clientID)
-                .apiSecret(clientSecret)
-                .defaultScope("https://api.ebay.com/oauth/api_scope") // replace with desired scope
-                .build(EbayApi20.instance());
-
-        //todo: re-use current acces token if not expired else fetch new one
-        OAuth2AccessToken accessToken = service.getAccessTokenClientCredentialsGrant();
+        OAuth20Service service = getOAuthService();
+        OAuth2AccessToken accessToken = getAccessToken();
         OAuthRequest request = new OAuthRequest(Verb.GET, uri);
-        request.addHeader("X-EBAY-API-IAF-TOKEN", accessToken.getRawResponse());
+        request.addHeader("X-EBAY-API-IAF-TOKEN", accessToken.getAccessToken());
         service.signRequest(accessToken, request);
 
         String responseBody;
@@ -101,7 +163,6 @@ public class ShoppingItemFetcher {
             return new FetchItemResult(FetchItemResult.Status.FAILED, errorMessage, null);
         }
 
-
         //TODO!:  switch to Jackson JSON parser - jsoniter is not being maintained, has some security vulnerabilities, and documentation by Chinese person is bad
         Any any = JsonIterator.deserialize(responseBody);
 
@@ -130,6 +191,10 @@ public class ShoppingItemFetcher {
         else
             formattedEndDate = LocalDateTime.parse(any.toString("itemEndDate"), dateFormatter);
 
+        String imageUrl = any.toString("image", "imageUrl");
+
+        byte[] imageBytes = downloadImageBytes(imageUrl);
+
         SaleItem saleitem = new SaleItem(
                 itemID, any.toString("title"),
                 any.toString("shortDescription"),
@@ -137,7 +202,8 @@ public class ShoppingItemFetcher {
                 any.toBigDecimal("price", "value"),
                 any.toInt("bidCount"),
                 formattedEndDate,
-                LocalDateTime.parse(any.toString("itemCreationDate"), dateFormatter)
+                LocalDateTime.parse(any.toString("itemCreationDate"), dateFormatter),
+                imageBytes
                 );
 
         logger.trace("SaleItem created: " + itemID);
@@ -166,4 +232,3 @@ public class ShoppingItemFetcher {
     }
 
 }
-

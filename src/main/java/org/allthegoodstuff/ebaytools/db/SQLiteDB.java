@@ -24,7 +24,8 @@ public class SQLiteDB implements Database{
 
     // main table column names
     private final static String cItemID = "itemId",  cTitle = "title", cDescription = "description",
-    cSellerInfo = "sellerInfo", cPrice = "price", cBids = "bids", cEndTime = "endTime", cStartTime = "startTime";
+    cSellerInfo = "sellerInfo", cPrice = "price", cBids = "bids", cEndTime = "endTime", cStartTime = "startTime",
+    cImage = "image";
 
     private static PreparedStatement sthSelectAllSalesItems;
     private static PreparedStatement sthSelectSalesItem;
@@ -70,9 +71,10 @@ public class SQLiteDB implements Database{
             else {
                 logger.info("Table " + mainTableName + " doesn't exist.  Creating it...");
 
-                String qMainTableCreate = "create table " + mainTableName + "(" + cItemID + " PRIMARY KEY," +
-                        cTitle + ", " + cDescription + ", " + cSellerInfo + ", " + cPrice + " INTEGER, " +
-                        cBids + " INTEGER, " + cEndTime + ", " + cStartTime + ")";
+                String qMainTableCreate = "create table if not exists " + mainTableName + "(" + cItemID +
+                        " PRIMARY KEY," + cTitle + ", " + cDescription + ", " + cSellerInfo + ", " +
+                        cPrice + " INTEGER, " + cBids + " INTEGER, " + cEndTime + ", " + cStartTime +
+                        ", " + cImage + " BLOB)";
                 if ( createStatement.execute( qMainTableCreate ) )
                     logger.info("Table " + mainTableName + " created successfully!");
             }
@@ -88,7 +90,7 @@ public class SQLiteDB implements Database{
             sthSelectAllSalesItems = conn.prepareStatement("SELECT * FROM " + mainTableName);
             sthSelectSalesItem = conn.prepareStatement("SELECT * FROM " + mainTableName + " WHERE itemID = ?");
             stInsertSalesItem = conn.prepareStatement("INSERT OR REPLACE INTO " + mainTableName
-                                + " VALUES(?, ?, ?, ?, ?, ?, ?, ?)");
+                                + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)");
             sthDeleteSalesItem = conn.prepareStatement("DELETE FROM " + mainTableName + " WHERE itemID = ?");
             logger.info("Prepared statements created successfully...");
         } catch (SQLException se) {
@@ -113,7 +115,7 @@ public class SQLiteDB implements Database{
 
 
     public int insertSaleItemRow (String itemID, String title, String description, String sellerInfo,
-                                  BigDecimal price, int bids, String endTime, String startTime) {
+                                  BigDecimal price, int bids, String endTime, String startTime, byte[] imageBytes) {
         try {
             stInsertSalesItem.setString(1, itemID);
             stInsertSalesItem.setString(2, title);
@@ -125,6 +127,7 @@ public class SQLiteDB implements Database{
             stInsertSalesItem.setInt(6, bids);
             stInsertSalesItem.setString(7, endTime);
             stInsertSalesItem.setString(8, startTime);
+            stInsertSalesItem.setBytes(9, imageBytes);
 
             return stInsertSalesItem.executeUpdate();
 
@@ -152,6 +155,7 @@ public class SQLiteDB implements Database{
             else
                 stInsertSalesItem.setNull(7, Types.VARCHAR);
             stInsertSalesItem.setString(8, saleItem.getStartTime().toString());
+            stInsertSalesItem.setBytes(9, saleItem.getImageBytes());
 
             return stInsertSalesItem.executeUpdate();
 
@@ -195,7 +199,8 @@ public class SQLiteDB implements Database{
                 endTime = rs.getString(cEndTime) != null ? LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
                 startTime = LocalDateTime.parse(rs.getString(cStartTime), DateTimeFormatter.ISO_DATE_TIME);
 
-                saleItems.add ( new SaleItem(itemId, title, description, sellerInfo, price, bids, endTime, startTime ));
+                //todo: image blob value null - placeholder -tbd
+                saleItems.add ( new SaleItem(itemId, title, description, sellerInfo, price, bids, endTime, startTime, null ));
             }
         } catch (SQLException se) {
             logger.error(se.getMessage());

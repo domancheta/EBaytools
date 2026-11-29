@@ -21,7 +21,7 @@ public interface Database {
 
     public int insertSaleItemRow (SaleItem saleItem);
     public int insertSaleItemRow (String itemID, String title, String description, String sellerInfo,
-                                  BigDecimal price, int bids, String endTime, String startTime);
+                                  BigDecimal price, int bids, String endTime, String startTime, byte[] imageBytes);
     public int deleteSaleItemRow (String itemID);
 
     public ArrayList<SaleItem> getAllSalesItemRows ();
