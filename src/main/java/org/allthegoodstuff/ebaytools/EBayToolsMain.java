@@ -2,9 +2,11 @@ package org.allthegoodstuff.ebaytools;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.allthegoodstuff.ebaytools.config.DaggerShoppingConfigFactory;
 import org.allthegoodstuff.ebaytools.config.ShoppingConfig;
@@ -14,7 +16,10 @@ import org.allthegoodstuff.ebaytools.controller.RootLayoutController;
 import org.allthegoodstuff.ebaytools.controller.SalesItemsViewController;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import java.util.List;
 
+import java.awt.Point;
+import java.awt.MouseInfo;
 import java.io.IOException;
 
 public class EBayToolsMain extends Application {
@@ -43,13 +48,26 @@ public class EBayToolsMain extends Application {
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
 
+        // open window in same screen as where it was initiated (where mouse is currently located)
+        Screen targetScreen = getActiveScreen();
+        Rectangle2D bounds = targetScreen.getVisualBounds();
+
+        // Set window size (e.g., 75% of that specific screen's usable area)
+        double width = bounds.getWidth() * 0.75;
+        double height = bounds.getHeight() * 0.75;
+        primaryStage.setWidth(width);
+        primaryStage.setHeight(height);
+
+        // Center the stage inside that screen's bounds
+        primaryStage.setX(bounds.getMinX() + (bounds.getWidth() - width) / 2);
+        primaryStage.setY(bounds.getMinY() + (bounds.getHeight() - height) / 2);
+
         initRootLayout();
         showSalesItemsView();
         //todo: this is probably bad injecting whole controller to the other, but it's better than
         // static method littering
         salesItemsViewController.setRootLayoutControllerAccess(rootLayoutController);
         rootLayoutController.setSalesItemsViewController(salesItemsViewController);
-
     }
 
     public static void main(String[] args) {
@@ -115,6 +133,21 @@ public class EBayToolsMain extends Application {
         // todo: find where else that the app may inadvertently exit and fail to close db connection
         db.shutdown();
         logger.info("Exited this wonderful app!  Have a nice day!");
+    }
+
+    private Screen getActiveScreen() {
+        try {
+            // Note: Requires java.desktop module if using module-info.java
+            Point mouseLocation = MouseInfo.getPointerInfo().getLocation();
+            List<Screen> screens = Screen.getScreensForRectangle(
+                    mouseLocation.getX(), mouseLocation.getY(), 1, 1);
+            if (!screens.isEmpty()) {
+                return screens.get(0);
+            }
+        } catch (Exception ignored) {
+            // Fallback if headless or AWT access is restricted
+        }
+        return Screen.getPrimary();
     }
 
 
