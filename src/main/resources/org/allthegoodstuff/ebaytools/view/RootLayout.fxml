@@ -60,7 +60,7 @@
             <AnchorPane fx:id="SalesListPane" VBox.vgrow="ALWAYS" />
 
         </VBox>
-        <AnchorPane>
+        <AnchorPane SplitPane.resizableWithParent="false">
             <StackPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                 <WebView fx:id="browser" layoutX="114.0" layoutY="55.0" prefHeight="-1.0" prefWidth="700.0" />
                 <ProgressIndicator fx:id="progressCircle" minHeight="150.0" minWidth="150.0" style="-fx-progress-color: royalblue;" visible="false" />
