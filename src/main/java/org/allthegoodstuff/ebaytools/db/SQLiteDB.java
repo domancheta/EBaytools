@@ -29,6 +29,7 @@ public class SQLiteDB implements Database{
 
     private static PreparedStatement sthSelectAllSalesItems;
     private static PreparedStatement sthSelectSalesItem;
+    private static PreparedStatement sthSelectSalesItemImage;
     private static PreparedStatement stInsertSalesItem;
     private static PreparedStatement sthDeleteSalesItem;
 
@@ -89,6 +90,7 @@ public class SQLiteDB implements Database{
         try {
             sthSelectAllSalesItems = conn.prepareStatement("SELECT * FROM " + mainTableName);
             sthSelectSalesItem = conn.prepareStatement("SELECT * FROM " + mainTableName + " WHERE itemID = ?");
+            sthSelectSalesItemImage = conn.prepareStatement("SELECT " + cImage + " FROM " + mainTableName + " WHERE itemID = ?");
             stInsertSalesItem = conn.prepareStatement("INSERT OR REPLACE INTO " + mainTableName
                                 + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)");
             sthDeleteSalesItem = conn.prepareStatement("DELETE FROM " + mainTableName + " WHERE itemID = ?");
@@ -178,6 +180,31 @@ public class SQLiteDB implements Database{
         return 0;
     }
 
+    public SaleItem getSaleItemRow (String itemID) {
+        SaleItem saleItem = null;
+
+        try {
+            sthSelectSalesItem.setString(1, itemID);
+            ResultSet rs = sthSelectSalesItem.executeQuery();
+
+            if (rs.next()) {
+                String title = rs.getString(cTitle);
+                String description = rs.getString(cDescription);
+                String sellerInfo = rs.getString(cSellerInfo);
+                BigDecimal price = new BigDecimal(rs.getInt(cPrice)).scaleByPowerOfTen(-4);
+                int bids = rs.getInt(cBids);
+                LocalDateTime endTime = rs.getString(cEndTime) != null ? LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
+                LocalDateTime startTime = LocalDateTime.parse(rs.getString(cStartTime), DateTimeFormatter.ISO_DATE_TIME);
+
+                saleItem = new SaleItem(itemID, title, description, sellerInfo, price, bids, endTime, startTime, null);
+            }
+        } catch (SQLException se) {
+            logger.error(se.getMessage());
+        }
+
+        return saleItem;
+    }
+
     public ArrayList<SaleItem> getAllSalesItemRows () {
         ArrayList<SaleItem> saleItems = new ArrayList<SaleItem>();
 
@@ -199,7 +226,7 @@ public class SQLiteDB implements Database{
                 endTime = rs.getString(cEndTime) != null ? LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
                 startTime = LocalDateTime.parse(rs.getString(cStartTime), DateTimeFormatter.ISO_DATE_TIME);
 
-                //todo: image blob value null - placeholder -tbd
+                //todo: image blob value null - maybe not good to store image in the array due to memory usage
                 saleItems.add ( new SaleItem(itemId, title, description, sellerInfo, price, bids, endTime, startTime, null ));
             }
         } catch (SQLException se) {
@@ -209,6 +236,19 @@ public class SQLiteDB implements Database{
         return saleItems;
     }
 
+    public byte[] getSaleItemImage(String itemID) {
+        byte[] imageBytes = null;
+        try {
+            sthSelectSalesItemImage.setString(1, itemID);
+            ResultSet rs = sthSelectSalesItemImage.executeQuery();
+            if (rs.next()) {
+                imageBytes = rs.getBytes(cImage);
+            }
+        } catch (SQLException se) {
+            logger.error(se.getMessage());
+        }
+        return imageBytes;
+    }
 
     public boolean executeStatement(Statement mS, String statement) {
         try {
