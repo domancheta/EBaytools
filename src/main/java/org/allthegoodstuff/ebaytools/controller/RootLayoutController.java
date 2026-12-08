@@ -13,6 +13,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import org.allthegoodstuff.ebaytools.EBayToolsMain;
@@ -39,6 +40,7 @@ public class RootLayoutController {
         DEFAULT,
         PLAIN
     }
+
     private final ObjectProperty<WatchlistViewType> currentWatchListView = new SimpleObjectProperty<>(WatchlistViewType.DEFAULT);
     public ObjectProperty<WatchlistViewType> currentWatchListViewProperty() {
         return currentWatchListView;
@@ -63,6 +65,15 @@ public class RootLayoutController {
     private AnchorPane SalesListPane;
 
     @FXML
+    private SplitPane splitPane;
+
+    @FXML
+    private VBox leftSplitContainer;
+
+    @FXML
+    private AnchorPane ProductPane;
+
+    @FXML
     private WebView browser;
 
     private WebEngine browserEngine;
@@ -85,6 +96,7 @@ public class RootLayoutController {
     private FetchItemService fetchItemService;
 
     private SalesItemsViewController salesItemsViewController;
+    private ProductPanelController productPanelController;
 
     // flag searched item as one addable to the watchlist
     private boolean itemAddable = false;
@@ -113,14 +125,16 @@ public class RootLayoutController {
 
         showErrorPane();
 
+        // todo - phasing out using a browser to load product page and piecing together one from ebay response
         browserEngine = browser.getEngine();
         shoppingItemFetcher = new ShoppingItemFetcher(shoppingConfig);
         fetchItemService = new FetchItemService();
 
-        // bind the error label to fetch service error message
+        // todo: check if this still works - bind the error label to fetch service error message
         errorText.textProperty().bind(fetchItemService.messageProperty());
 
-        // bind browser view to a progress circle animation which appears only when loading
+
+        // todo - phasing browser out - bind browser view to a progress circle animation which appears only when loading
         browserEngine.getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
                        if (newState == Worker.State.SUCCEEDED) {
                            // hide progress indicator when page is ready
@@ -163,8 +177,17 @@ public class RootLayoutController {
             }
         });
 
+        //splitpane responsiveness
+        splitPane.widthProperty().addListener((obs, oldWidth, newWidth) -> {
+            if (oldWidth.doubleValue() == 0 && newWidth.doubleValue() > 0) {
+                double initialRatio = splitPane.getDividerPositions()[0];
+                leftSplitContainer.setMinWidth(newWidth.doubleValue() * initialRatio);
+            }
+        });
+
     }
 
+    // todo: show instead the new product panel view.  Rename this after all browser fetch related linkages are removed
     public void showItemBrowserPage (String itemID) {
         String itemUrl = "https://www.ebay.com/itm/" + itemID;
         logger.info("loading item url: " + itemUrl);
@@ -198,6 +221,18 @@ public class RootLayoutController {
 
     public AnchorPane getSalesListPane() {
         return SalesListPane;
+    }
+
+    public AnchorPane getProductPane() {
+        return ProductPane;
+    }
+
+    public void showProductPanel() {
+        ProductPane.setVisible(true);
+    }
+
+    public void hideProductPanel() {
+        ProductPane.setVisible(false);
     }
 
     // add fetched item info with JSON parser to the observable sales list
@@ -242,8 +277,13 @@ public class RootLayoutController {
         this.mainApp = mainApp;
     }
 
+    // set linkages to other controllers for interactivity with their nodes
     public void setSalesItemsViewController(SalesItemsViewController salesItemsViewController) {
        this.salesItemsViewController = salesItemsViewController;
+    }
+
+    public void setProductPanelController(ProductPanelController productPanelController) {
+        this.productPanelController = productPanelController;
     }
 
     private void switchToDefaultSalesView() {
@@ -254,9 +294,9 @@ public class RootLayoutController {
             getSalesListPane().getChildren().add(salesPaneView);
             salesItemsViewController = loader.getController();
             salesItemsViewController.loadSalesWatchListFromDB(db);
+            salesItemsViewController.setProductPanelControllerAccess(productPanelController);
 
             salesItemsViewController.setRootLayoutControllerAccess(this);
-            setSalesItemsViewController(salesItemsViewController);
         } catch (IOException e) {
             logger.error(e.getMessage());
         }
@@ -270,9 +310,9 @@ public class RootLayoutController {
             getSalesListPane().getChildren().add(salesPaneView);
             salesItemsViewController = loader.getController();
             salesItemsViewController.loadSalesWatchListFromDB(db);
+            salesItemsViewController.setProductPanelControllerAccess(productPanelController);
 
             salesItemsViewController.setRootLayoutControllerAccess(this);
-            setSalesItemsViewController(salesItemsViewController);
         } catch (IOException e) {
             logger.error(e.getMessage());
         }
@@ -281,7 +321,7 @@ public class RootLayoutController {
     @FXML
     private void searchItem() {
         if (salesItemsViewController.itemExists(searchText.getText())) {
-            // todo: give a feedback message to user somewhere
+            // todo: give a feedback message to user somewhere.  status bar?
             return;
         }
 
@@ -295,7 +335,16 @@ public class RootLayoutController {
             // show browser page only if successful item fetch occurs
             fetchItemService.setOnSucceeded( e -> {
                 if (itemAddable)
-                    showItemBrowserPage(searchText.getText());
+                    //todo:  show product panel instead of browser page
+                    //    showItemBrowserPage(searchText.getText());
+                {
+                    productPanelController.setProductTitle(candidateWatchlistSaleItem.getTitle());
+                    productPanelController.setProductDescription(candidateWatchlistSaleItem.getDescription());
+                    productPanelController.setProductImageView(candidateWatchlistSaleItem.getImageBytes());
+                    getProductPane().setVisible(true);
+                    showAddWatchlistButton();
+                    hideErrorPane();
+                }
             });
         }
         catch (Exception e) {

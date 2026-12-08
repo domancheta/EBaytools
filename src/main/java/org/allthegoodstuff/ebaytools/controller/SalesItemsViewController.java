@@ -53,6 +53,8 @@ public abstract class SalesItemsViewController {
 
     RootLayoutController rootLayoutController;
 
+    ProductPanelController productPanelController;
+
     // boolean guard flag to ignore selection events when switching between watchlist views; don't refresh the browser page when switching views
     private boolean ignoreSelectionEvents = false;
 
@@ -67,8 +69,14 @@ public abstract class SalesItemsViewController {
                 return;
             }
             rootLayoutController.hideAddWatchlistButton();
-            rootLayoutController.showItemBrowserPage(newSelection.getItemID());
+
+            //call to the product page to update its object for the selected item
+            productPanelController.setProductTitle(newSelection.getTitle());
+            productPanelController.setProductDescription(newSelection.getDescription());
+            productPanelController.setProductImageView(db.getSaleItemImage(newSelection.getItemID()));
+            rootLayoutController.getProductPane().setVisible(true);
             rootLayoutController.hideErrorPane();
+//            rootLayoutController.showItemBrowserPage(newSelection.getItemID());
         } );
 
         // sales item table row action bindings here
@@ -239,9 +247,13 @@ public abstract class SalesItemsViewController {
         saleItemData.addAll( db.getAllSalesItemRows() );
     }
 
-    // backreference to root controller to access its members
+    // backreference to controllers to access its members
     public void setRootLayoutControllerAccess(RootLayoutController rootLayoutController) {
         this.rootLayoutController = rootLayoutController;
+    }
+
+    public void setProductPanelControllerAccess(ProductPanelController productPanelController) {
+        this.productPanelController = productPanelController;
     }
 
 }

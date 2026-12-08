@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.*?>
+
+<ScrollPane fx:id="ProductPanel" fitToHeight="true" fitToWidth="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.allthegoodstuff.ebaytools.controller.ProductPanelController">
+    <content>
+        <BorderPane>
+            <padding>
+                <Insets bottom="24" left="24" right="24" top="16" />
+            </padding>
+
+            <!-- TOP: Breadcrumbs / Header (placeholder - suggested by gemini -->
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <padding><Insets bottom="16" /></padding>
+                    <!--Label text="Electronics &gt; Audio &gt; Headphones" styleClass="breadcrumb-text"/-->
+                </HBox>
+            </top>
+
+            <!-- CENTER: Two-Column Hero Section -->
+            <center>
+                <GridPane hgap="32" vgap="16">
+                    <columnConstraints>
+                        <!-- Column 0: Media (55%) -->
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="55" />
+                        <!-- Column 1: Product Info & Actions (45%) -->
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="45" />
+                    </columnConstraints>
+
+                    <!-- LEFT COLUMN: Thumbnail Gallery + Main Image -->
+                    <HBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <!-- Vertical Thumbnail Strip -->
+<!--                        <VBox fx:id="thumbnailGalleryBox" spacing="8" prefWidth="64" minWidth="64"/>-->
+
+                        <!-- Main Image Container -->
+                        <StackPane fx:id="imageContainer" HBox.hgrow="ALWAYS">
+<!--                                   style="-fx-border-color: #e0e0e0; -fx-background-color: #ffffff;">-->
+                            <ImageView fx:id="productImageView" fitHeight="400" fitWidth="400" preserveRatio="true" />
+                        </StackPane>
+                    </HBox>
+
+                    <!-- RIGHT COLUMN: Title, Price, Variants, Buy Box -->
+                    <VBox spacing="14" GridPane.columnIndex="1" GridPane.rowIndex="0">
+<!--                        <Label fx:id="productTitle" text="Product Item Title Goes Here"
+                               wrapText="true" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>-->
+                        <TextArea fx:id="productTitle" editable="false" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-width: 0;" text="Product Item Title Goes Here" wrapText="true" />
+<!--                        <TextArea fx:id="productTitle" editable="false" maxHeight="-Infinity" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent" text="Product Item Title Goes Here" wrapText="true" />-->
+
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+<!--                            <Label fx:id="priceLabel" text="$149.99" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>-->
+                            <Label fx:id="conditionLabel" style="-fx-text-fill: #555555;" text="Condition: New" />
+                        </HBox>
+
+                        <Separator />
+
+                        <!-- Action Controls -->
+<!--                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Qty:"/>
+                            <Spinner fx:id="quantitySpinner" prefWidth="75"/>
+                            <Button fx:id="buyNowButton" text="Buy It Now" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="addToCartButton" text="Add to Cart" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        </HBox>
+
+                        <Separator/>-->
+
+                        <!-- Key Bullet Highlights -->
+                        <VBox fx:id="highlightsBox" spacing="6">
+                            <Label style="-fx-font-weight: bold;" text="About this item" />
+                        </VBox>
+                    </VBox>
+               <rowConstraints>
+                  <RowConstraints />
+               </rowConstraints>
+                </GridPane>
+            </center>
+
+            <!-- BOTTOM: Full Description & Specifications -->
+            <bottom>
+                <VBox spacing="12">
+                    <padding><Insets top="28" /></padding>
+                    <TabPane tabClosingPolicy="UNAVAILABLE">
+                        <Tab text="Description">
+                            <VBox spacing="10">
+                                <padding><Insets bottom="12" left="12" right="12" top="12" /></padding>
+                                <WebView fx:id="productDescription" prefHeight="350.0" />
+                            </VBox>
+                        </Tab>
+                        <Tab text="Item Specifics">
+                            <GridPane fx:id="specsGrid" hgap="20" vgap="8">
+                                <padding><Insets bottom="12" left="12" right="12" top="12" /></padding>
+                            </GridPane>
+                        </Tab>
+                    </TabPane>
+                </VBox>
+            </bottom>
+        </BorderPane>
+    </content>
+</ScrollPane>

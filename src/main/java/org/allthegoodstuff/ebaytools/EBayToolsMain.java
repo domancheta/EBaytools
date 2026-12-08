@@ -4,12 +4,14 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.allthegoodstuff.ebaytools.config.DaggerShoppingConfigFactory;
 import org.allthegoodstuff.ebaytools.config.ShoppingConfig;
+import org.allthegoodstuff.ebaytools.controller.ProductPanelController;
 import org.allthegoodstuff.ebaytools.db.Database;
 import org.allthegoodstuff.ebaytools.db.DaggerDatabaseFactory;
 import org.allthegoodstuff.ebaytools.controller.RootLayoutController;
@@ -28,6 +30,7 @@ public class EBayToolsMain extends Application {
     private VBox rootLayout;
     private RootLayoutController rootLayoutController;
     private SalesItemsViewController salesItemsViewController;
+    private ProductPanelController productPanelController;
     //todo: consider async logging for performant logging
     private final static Logger logger = LogManager.getLogger("GLOBAL");
     final private ShoppingConfig shoppingConfig;
@@ -64,10 +67,16 @@ public class EBayToolsMain extends Application {
 
         initRootLayout();
         showSalesItemsView();
-        //todo: this is probably bad injecting whole controller to the other, but it's better than
-        // static method littering
+        preloadProductPageView();
+
+        // inject the controllers to the other ones so events triggered in one can effect components
+        // in the others (e.g. click sales item row pops corresponding images in the product view)
         salesItemsViewController.setRootLayoutControllerAccess(rootLayoutController);
+        salesItemsViewController.setProductPanelControllerAccess(productPanelController);
         rootLayoutController.setSalesItemsViewController(salesItemsViewController);
+        rootLayoutController.setProductPanelController(productPanelController);
+
+        primaryStage.show();
     }
 
     public static void main(String[] args) {
@@ -78,7 +87,6 @@ public class EBayToolsMain extends Application {
         try {
             // Load root layout from fxml file.
             FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("view/RootLayout.fxml"));
-
             rootLayout = fxmlLoader.load();
 
             // Show the scene containing the root layout.
@@ -87,10 +95,8 @@ public class EBayToolsMain extends Application {
 
             // Give the controller access to the main app.
             rootLayoutController = fxmlLoader.getController();
+
             rootLayoutController.setMainApp(this);
-
-            primaryStage.show();
-
         } catch (IOException e) {
             logger.error(e.getMessage());
         }
@@ -99,7 +105,6 @@ public class EBayToolsMain extends Application {
     /**
      * Shows sales item view in the root layout
      */
-
     private void showSalesItemsView() {
         try {
             // Load sales item view.
@@ -114,6 +119,24 @@ public class EBayToolsMain extends Application {
             salesItemsViewController = loader.getController();
             salesItemsViewController.loadSalesWatchListFromDB(db);
 
+        } catch (IOException e) {
+            logger.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Preload the product page view
+     */
+    private void preloadProductPageView() {
+        try {
+            FXMLLoader loader = new FXMLLoader();
+            loader.setLocation(getClass().getResource("view/ProductPanel.fxml"));
+            ScrollPane productPageView = loader.load();
+
+            rootLayoutController.getProductPane().getChildren().add(productPageView);
+            productPanelController = loader.getController();
+
+            rootLayoutController.getProductPane().setVisible(false); // Initially hide the product page view
         } catch (IOException e) {
             logger.error(e.getMessage());
         }
