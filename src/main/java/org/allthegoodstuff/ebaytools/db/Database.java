@@ -25,5 +25,6 @@ public interface Database {
     public int deleteSaleItemRow (String itemID);
 
     public ArrayList<SaleItem> getAllSalesItemRows ();
+    public byte[] getSaleItemImage(String itemID);
 
 }
