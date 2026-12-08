@@ -321,7 +321,7 @@ public class RootLayoutController {
     @FXML
     private void searchItem() {
         if (salesItemsViewController.itemExists(searchText.getText())) {
-            // todo: give a feedback message to user somewhere.  status bar?
+            // todo: give a feedback message to user somewhere.  short-lived bubble popup?
             return;
         }
 
@@ -335,7 +335,6 @@ public class RootLayoutController {
             // show browser page only if successful item fetch occurs
             fetchItemService.setOnSucceeded( e -> {
                 if (itemAddable)
-                    //todo:  show product panel instead of browser page
                     //    showItemBrowserPage(searchText.getText());
                 {
                     productPanelController.setProductTitle(candidateWatchlistSaleItem.getTitle());
@@ -356,8 +355,10 @@ public class RootLayoutController {
     public void addToWatchlist() {
         // todo: fix up coloring on button; also add little animation once clicked
         salesItemsViewController.addItemToSalesList(candidateWatchlistSaleItem);
-        candidateWatchlistSaleItem = null;
+        salesItemsViewController.selectRowSilently(candidateWatchlistSaleItem);
+
         searchText.clear();
+        candidateWatchlistSaleItem = null;
         hideAddWatchlistButton();
     }
 

@@ -176,11 +176,20 @@ public abstract class SalesItemsViewController {
         });
     }
 
-    // select a row in the saleItemTable without triggering listener which would refresh browser page
+    // select a row in the saleItemTable without triggering listener which would re-render product view
     public void selectRowSilently(int rowIndex) {
         ignoreSelectionEvents = true;
         try {
             saleItemTable.getSelectionModel().select(rowIndex);
+        } finally {
+            ignoreSelectionEvents = false;
+        }
+    }
+
+    public void selectRowSilently(SaleItem saleItem) {
+        ignoreSelectionEvents = true;
+        try {
+            saleItemTable.getSelectionModel().select(saleItem);
         } finally {
             ignoreSelectionEvents = false;
         }
