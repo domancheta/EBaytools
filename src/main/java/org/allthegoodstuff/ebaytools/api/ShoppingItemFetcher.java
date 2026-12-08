@@ -197,7 +197,7 @@ public class ShoppingItemFetcher {
 
         SaleItem saleitem = new SaleItem(
                 itemID, any.toString("title"),
-                any.toString("shortDescription"),
+                any.toString("description"),
                 any.toString("seller", "username"),
                 any.toBigDecimal("price", "value"),
                 any.toInt("bidCount"),
