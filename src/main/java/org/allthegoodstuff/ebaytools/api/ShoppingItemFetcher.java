@@ -1,7 +1,7 @@
 package org.allthegoodstuff.ebaytools.api;
 
-import com.jsoniter.JsonIterator;
-import com.jsoniter.any.Any;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.allthegoodstuff.ebaytools.config.ShoppingConfig;
 import org.allthegoodstuff.ebaytools.model.SaleItem;
 import org.apache.logging.log4j.LogManager;
@@ -13,6 +13,8 @@ import com.github.scribejava.core.model.OAuthRequest;
 import com.github.scribejava.core.model.Response;
 import com.github.scribejava.core.model.Verb;
 import com.github.scribejava.core.oauth.OAuth20Service;
+
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -21,7 +23,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Iterator;
 import java.util.concurrent.CompletableFuture;
 
 /*TODO: More fields to be retrieved - using perl app as reference:
@@ -76,6 +77,7 @@ public class ShoppingItemFetcher {
         return service;
     }
 
+    // get fresh oauth2 access token on initial fetch or when previous one expires
     private OAuth2AccessToken getAccessToken() throws Exception {
         Instant now = clock.instant();
         OAuth2AccessToken token = accessToken;
@@ -163,18 +165,16 @@ public class ShoppingItemFetcher {
             return new FetchItemResult(FetchItemResult.Status.FAILED, errorMessage, null);
         }
 
-        //TODO!:  switch to Jackson JSON parser - jsoniter is not being maintained, has some security vulnerabilities, and documentation by Chinese person is bad
-        Any any = JsonIterator.deserialize(responseBody);
+        // jackson json parser
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root = mapper.readTree(responseBody);
 
-        //  handle non-existent content - i.e. item id doesn't exists
         //  TODO: should expired sales item be checked for failure or warning before adding?
-        if (any.toString("Ack").equals("Failure")) {
-            Any errorList = any.get("Errors");
-            Iterator<Any> errIter = errorList.iterator();
-            while (errIter.hasNext()) {
-                Any errMap = errIter.next();
+        if (!root.path("errors").isEmpty()) {
+            JsonNode errorArray = root.path("errors");
+            for (JsonNode errorNode : errorArray) {
                 //TODO: is just the long message sufficient troubleshooting feedback ?
-                errorMessage = errMap.toString("LongMessage") + "\n" + errorMessage;
+                errorMessage = errorNode.path("longMessage") + "\n" + errorMessage;
             }
 
             logger.error(errorMessage);
@@ -186,30 +186,45 @@ public class ShoppingItemFetcher {
 
         // set item end date value to null if item is not an auction item
         LocalDateTime formattedEndDate = null;
-        if(any.toString("itemEndDate").isEmpty())
+        if(root.path("itemEndDate").isEmpty())
             formattedEndDate = null;
         else
-            formattedEndDate = LocalDateTime.parse(any.toString("itemEndDate"), dateFormatter);
+            formattedEndDate = LocalDateTime.parse(root.path("itemEndDate").asText(), dateFormatter);
 
-        String imageUrl = any.toString("image", "imageUrl");
+        String imageUrl = root.path("image").path("imageUrl").asText();
 
         byte[] imageBytes = downloadImageBytes(imageUrl);
 
+        // read in the additional images
+        JsonNode moreImagesArray = root.path("additionalImages");
+        StringBuilder moreImagesUrlList = new StringBuilder();
+        if (moreImagesArray.isArray()) {
+            for (JsonNode currentImageUrl : moreImagesArray) {
+                //todo - see if the width and height properties are needed
+                moreImagesUrlList.append(currentImageUrl.path("imageUrl").asText()).append(";");
+            }
+        }
+        if (!moreImagesUrlList.isEmpty()) {
+            moreImagesUrlList.setLength(moreImagesUrlList.length() - 1); // Remove the last semicolon
+        }
+        System.out.println("TESTING to add - Additional image URLs:\n " + moreImagesUrlList.toString());
+
+
         SaleItem saleitem = new SaleItem(
-                itemID, any.toString("title"),
-                any.toString("description"),
-                any.toString("seller", "username"),
-                any.toBigDecimal("price", "value"),
-                any.toInt("bidCount"),
+                itemID, root.path("title").asText(),
+                root.path("description").asText(),
+                root.path("seller").path("username").asText(),
+                new BigDecimal(root.path("price").path("value").asText()),
+                root.path("bidCount").asInt(),
                 formattedEndDate,
-                LocalDateTime.parse(any.toString("itemCreationDate"), dateFormatter),
+                LocalDateTime.parse(root.path("itemCreationDate").asText(), dateFormatter),
                 imageBytes
                 );
 
         logger.trace("SaleItem created: " + itemID);
-        logger.trace("bid count: " + any.toInt("bidCount") + "\n");
-        logger.trace("creation date: " + any.toString("itemCreationDate") + "\n");
-        logger.trace("end date: " + any.toString("itemEndDate") + "\n");
+        logger.trace("bid count: " + root.path("bidCount").asInt() + "\n");
+        logger.trace("creation date: " + root.path("itemCreationDate").asText() + "\n");
+        logger.trace("end date: " + root.path("itemEndDate").asText() + "\n");
         logger.trace("response headers: " + responseHeaders + "\n");
         logger.trace("response body: " + responseBody + "\n");
         logger.trace("request url: " + uri + "\n");
