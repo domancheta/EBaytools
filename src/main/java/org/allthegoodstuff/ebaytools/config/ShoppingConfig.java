@@ -6,33 +6,33 @@ import javax.inject.Singleton;
 public interface ShoppingConfig {
 
     // property strings to be used to build out fetch API URIs
-    public String mainTableName();
+    String mainTableName();
 
-    public String dbDriverName();
+    String dbDriverName();
 
-    public String logoImageFilename();
+    String logoImageFilename();
 
     // property strings to be used to build out fetch API URIs
-    public String baseApiUri();
+    String baseApiUri();
 
-    public String apiVersion();
+    String apiVersion();
 
-    public String appID();
+    String appID();
 
-    public String certID();
+    String certID();
 
     // call to retrieve info on single item
-    public String callname();
+    String callname();
 
     // call to retrieve status info on one or more item - use for quick retrieval of bidding info
-    public String itemStatusCallname();
+    String itemStatusCallname();
 
-    public String rsEncoding();
+    String rsEncoding();
 
-    public String siteid();
+    String siteid();
 
-    public String includeSelector();
+    String includeSelector();
 
     // generic method to retrieve specified property from the config files
-    public String getProperty(String key);
+    String getProperty(String key);
 }

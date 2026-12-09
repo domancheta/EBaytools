@@ -17,12 +17,10 @@ public class ShoppingAPIUriBuilder {
 
         String fetchUri = builtFetchUri.append(shoppingConfig.baseApiUri())
                 .append(shoppingConfig.callname())
-//                .append(shoppingConfig.rsEncoding()).append("&")
-//                .append(shoppingConfig.siteid()).append("&")
-//                .append(shoppingConfig.apiVersion()).append("&")
+                //todo - look into a another way than hardcoding the items.  '|' and '0' force into a single item
+                //  model/type.  how can we handle more generalized item(s) if it makes sense to do so for a sale item?
                 .append("|").append(itemID)
                 .append("|0").toString();
-//                .append("&").append(shoppingConfig.includeSelector()).toString();
 
         return fetchUri;
     }
@@ -30,12 +28,10 @@ public class ShoppingAPIUriBuilder {
     public static String getItemStatusUri (String itemID) {
         StringBuilder builtFetchStatusUri = new StringBuilder();
 
+        //todo: fix this to current format.  feature to retrieve item bid status is not implemented yet
         String fetchStatusUri =  builtFetchStatusUri.append(shoppingConfig.baseApiUri()).append("?")
                 .append(shoppingConfig.itemStatusCallname()).append("&")
-                .append(shoppingConfig.rsEncoding()).append("&")
                 .append(shoppingConfig.appID()).append("&")
-                .append(shoppingConfig.siteid()).append("&")
-                .append(shoppingConfig.apiVersion()).append("&")
                 .append("ItemID=").append(itemID)
                 .append("&").append(shoppingConfig.includeSelector()).toString();
 
