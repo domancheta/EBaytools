@@ -51,7 +51,6 @@ public class ProductPanelController {
 
     }
 
-    // todo - let's just have the caller send in the whole saleitem object and we render it from here in one call
     public void setTitle(String title) {
         productTitle.setText(title);
     }
@@ -81,8 +80,8 @@ public class ProductPanelController {
         }
 
         ByteArrayInputStream  inputStream = new ByteArrayInputStream(imageBytes);
-        mainProductImage  = new Image(inputStream, 300, 300, true, true);
-        //productImageView.setImage(image);
+        mainProductImage  = new Image(inputStream);
+        //mainProductImage  = new Image(inputStream, 300, 300, true, true);
     }
 
     // Reuse a single HttpClient instance across all requests
@@ -95,6 +94,8 @@ public class ProductPanelController {
         thumbnailGalleryBox.getChildren().clear();
 
         ImageView thumbView1 = new ImageView(mainProductImage);
+        thumbView1.setFitWidth(70);
+        thumbView1.setFitHeight(70);
         thumbView1.setPreserveRatio(true);
         thumbView1.setSmooth(true);
 
@@ -126,8 +127,8 @@ public class ProductPanelController {
                             }
 
                             Image image = new Image(
-                                    new ByteArrayInputStream(response.body()),
-                                    300, 300, true, true);
+                                    new ByteArrayInputStream(response.body()));
+                                    //, 300, 300, true, true);
 
                             if (image.isError()) {
                                 System.err.println("Invalid image data: " + currentImageUrl);
@@ -135,6 +136,8 @@ public class ProductPanelController {
                             }
                             Platform.runLater(() -> {
                                 ImageView thumbView = new ImageView(image);
+                                thumbView.setFitWidth(70);
+                                thumbView.setFitHeight(70);
                                 thumbView.setPreserveRatio(true);
                                 thumbView.setSmooth(true);
 
