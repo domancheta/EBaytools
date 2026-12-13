@@ -4,6 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 <?import javafx.scene.web.*?>
 
 <ScrollPane fx:id="ProductPanel" fitToHeight="true" fitToWidth="true" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.allthegoodstuff.ebaytools.controller.ProductPanelController">
@@ -32,12 +33,16 @@
                     </columnConstraints>
 
                     <!-- LEFT COLUMN: Thumbnail Gallery + Main Image -->
-                    <HBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <HBox spacing="12" styleClass="product-gallery" stylesheets="@gallery.css" GridPane.columnIndex="0" GridPane.rowIndex="0">
                         <!-- Vertical Thumbnail Strip -->
-<!--                        <VBox fx:id="thumbnailGalleryBox" spacing="8" prefWidth="64" minWidth="64"/>-->
+                        <ScrollPane hbarPolicy="NEVER" prefHeight="400.0" prefWidth="95.0" styleClass="thumbnail-scroll" vbarPolicy="AS_NEEDED">
+                            <content>
+                                <VBox fx:id="thumbnailGalleryBox" alignment="TOP_CENTER" minWidth="70" prefWidth="70" spacing="8" />
+                            </content>
+                        </ScrollPane>
 
                         <!-- Main Image Container -->
-                        <StackPane fx:id="imageContainer" HBox.hgrow="ALWAYS">
+                        <StackPane fx:id="imageContainer" styleClass="main-image-container" HBox.hgrow="ALWAYS">
 <!--                                   style="-fx-border-color: #e0e0e0; -fx-background-color: #ffffff;">-->
                             <ImageView fx:id="productImageView" fitHeight="400" fitWidth="400" preserveRatio="true" />
                         </StackPane>
@@ -50,10 +55,18 @@
                         <TextArea fx:id="productTitle" editable="false" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-width: 0;" text="Product Item Title Goes Here" wrapText="true" />
 <!--                        <TextArea fx:id="productTitle" editable="false" maxHeight="-Infinity" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent" text="Product Item Title Goes Here" wrapText="true" />-->
 
-                        <HBox alignment="CENTER_LEFT" spacing="12">
-<!--                            <Label fx:id="priceLabel" text="$149.99" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>-->
-                            <Label fx:id="conditionLabel" style="-fx-text-fill: #555555;" text="Condition: New" />
+                        <HBox alignment="CENTER_LEFT" spacing="30.0">
+                            <Label fx:id="productPrice" style="-fx-font-weight: bold;" text="149.99">
+                        <font>
+                           <Font name="System Font" size="13.0" />
+                        </font></Label>
+                            <Label fx:id="productBids" />
+                            <Label fx:id="productCondition" />
+                            <VBox.margin>
+                                <Insets left="5.0" right="5.0" />
+                            </VBox.margin>
                         </HBox>
+
 
                         <Separator />
 
@@ -70,6 +83,8 @@
                         <!-- Key Bullet Highlights -->
                         <VBox fx:id="highlightsBox" spacing="6">
                             <Label style="-fx-font-weight: bold;" text="About this item" />
+
+                            <Label fx:id="shortDescription" style="-fx-font-weight: bold; -fx-background-color: transparent; " text="short description" wrapText="true" />
                         </VBox>
                     </VBox>
                <rowConstraints>

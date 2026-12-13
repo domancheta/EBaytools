@@ -16,7 +16,7 @@ public class SalesItemsPlainViewController extends SalesItemsViewController {
         bidsColumn.setCellValueFactory(celldata -> celldata.getValue().bidsProperty().asString());
         startTimeColumn.setCellValueFactory(celldata -> celldata.getValue().startTimeProperty());
         endTimeColumn.setCellValueFactory(celldata -> celldata.getValue().endTimeProperty());
-        sellerColumn.setCellValueFactory(celldata -> celldata.getValue().sellerInfoProperty());
+        sellerColumn.setCellValueFactory(celldata -> celldata.getValue().sellerProperty());
 
         saleItemTable.setItems(saleItemData);
 

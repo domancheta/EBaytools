@@ -15,34 +15,47 @@ import java.time.LocalDateTime;
 public class SaleItem {
     private final StringProperty itemID;
     private final StringProperty title;
+    private final StringProperty shortDescription;
     private final StringProperty description;
-    private final StringProperty sellerInfo;
+    private final StringProperty itemDetails;
+    private final StringProperty condition;
+    private final StringProperty itemUrl;
+    private final StringProperty seller;
     private final ObjectProperty<BigDecimal> price;
+    private final StringProperty currency;
+    private final ObjectProperty<BigDecimal> currentBidPrice;
     private final IntegerProperty bids;
     private final ObjectProperty<LocalDateTime> endTime;
     private final ObjectProperty<LocalDateTime> startTime;
     private final ObjectProperty<byte[]> imageBytes;
+    private final StringProperty moreImageUrls;
 
     // TODO: add properties for and add for db as well:
-    // description
     // high/winning bidder (this will be hidden partially or completely for protection of users - maybe don't include)
     // bid count
-    // image urls
     // shipping info
-    // seller
     // others?
 
-    public SaleItem(String itemID, String title, String description, String seller, BigDecimal price, int bids,
-                    LocalDateTime endTime, LocalDateTime startTime, byte[] imageBytes) {
+    public SaleItem(String itemID, String title, String shortDescription, String description,
+                    String itemDetails, String condition, String itemUrl, String seller, BigDecimal price,
+                    String currency, BigDecimal currentBidPrice, int bids, LocalDateTime endTime,
+                    LocalDateTime startTime, byte[] imageBytes, String moreImageUrls) {
         this.itemID = new SimpleStringProperty(itemID);
         this.title = new SimpleStringProperty(title);
+        this.shortDescription = new SimpleStringProperty(shortDescription);
         this.description = new SimpleStringProperty( description );
-        this.sellerInfo = new SimpleStringProperty(seller);
+        this.itemDetails = new SimpleStringProperty(itemDetails);
+        this.condition = new SimpleStringProperty(condition);
+        this.itemUrl = new SimpleStringProperty(itemUrl);
+        this.seller = new SimpleStringProperty(seller);
         this.price = new SimpleObjectProperty<>(price);
+        this.currency = new SimpleStringProperty(currency);
+        this.currentBidPrice = new SimpleObjectProperty<>(currentBidPrice);
         this.bids = new SimpleIntegerProperty(bids);
         this.endTime = new SimpleObjectProperty<>(endTime);
         this.startTime = new SimpleObjectProperty<>(startTime);
         this.imageBytes = new SimpleObjectProperty<>(imageBytes);
+        this.moreImageUrls = new SimpleStringProperty(moreImageUrls);
     }
 
     public String getItemID() {
@@ -65,8 +78,18 @@ public class SaleItem {
         this.title.set(title);
     }
 
-    public StringProperty titleProperty() {
-        return title;
+    public StringProperty titleProperty() { return title; }
+
+    public String getShortDescription() {
+        return shortDescription.get();
+    }
+
+    public void setShortDescription(String shortDescription) {
+        this.shortDescription.set(shortDescription);
+    }
+
+    public StringProperty shortDescriptionProperty() {
+        return shortDescription;
     }
 
     public String getDescription() {
@@ -81,76 +104,77 @@ public class SaleItem {
         return description;
     }
 
-    public String getSellerInfo() {
-        return sellerInfo.get();
+    public String getItemDetails() { return itemDetails.get(); }
+
+    public void setItemDetails(String itemDetails) { this.itemDetails.set(itemDetails); }
+
+    public StringProperty itemDetailsProperty() { return itemDetails; }
+
+    public String getCondition() { return condition.get(); }
+
+    public void setCondition(String condition) {
+        this.condition.set(condition);
     }
 
-    public void setSellerInfo(String sellerInfo) {
-        this.sellerInfo.set(sellerInfo);
-    }
+    public StringProperty conditionProperty() { return condition; }
 
-    public StringProperty sellerInfoProperty() {
-        return sellerInfo;
-    }
+    public String getItemUrl() { return itemUrl.get(); }
 
-    public BigDecimal getPrice() {
-        return price.get();
-    }
+    public void setItemUrl(String itemUrl) { this.itemUrl.set(itemUrl); }
 
-    public void setPrice(BigDecimal price) {
-        this.price.set(price);
-    }
+    public StringProperty itemUrlProperty() { return itemUrl; }
 
-    public ObjectProperty<BigDecimal> priceProperty() {
-        return price;
-    }
+    public String getSeller() { return seller.get(); }
 
-    public int getBids() {
-        return bids.get();
-    }
+    public void setSeller(String seller) { this.seller.set(seller); }
 
-    public void setBids(int bids) {
-        this.bids.set(bids);
-    }
+    public StringProperty sellerProperty() { return seller; }
 
-    public IntegerProperty bidsProperty() {
-        return bids;
-    }
+    public BigDecimal getPrice() { return price.get(); }
 
-    public LocalDateTime getStartTime() {
-        return startTime.get();
-    }
+    public void setPrice(BigDecimal price) { this.price.set(price); }
 
-    public void setStartTime(LocalDateTime startTime) {
-        this.startTime.set(startTime);
-    }
+    public ObjectProperty<BigDecimal> priceProperty() { return price; }
 
-    public ObjectProperty<LocalDateTime> startTimeProperty() {
-        return startTime;
-    }
+    public String getCurrency() { return currency.get(); }
 
-    public LocalDateTime getEndTime() {
-        return endTime.get();
-    }
+    public void setCurrency(String currency) { this.currency.set(currency); }
 
-    public void setEndTime(LocalDateTime endTime) {
-        this.endTime.set(endTime);
-    }
+    public StringProperty currencyProperty() { return currency; }
 
-    public ObjectProperty<LocalDateTime> endTimeProperty() {
-        return endTime;
-    }
+    public BigDecimal getCurrentBidPrice() { return currentBidPrice.get(); }
 
-    public byte[] getImageBytes() {
-        return imageBytes.get();
-    }
+    public void setCurrentBidPrice(BigDecimal currentBidPrice) { this.currentBidPrice.set(currentBidPrice); }
 
-    public void setImageBytes(byte[] imageBytes) {
-        this.imageBytes.set(imageBytes);
-    }
+    public ObjectProperty<BigDecimal> currentBidPriceProperty() { return currentBidPrice; }
 
-    public ObjectProperty<byte[]> imageBytesProperty() {
-        return imageBytes;
-    }
+    public int getBids() { return bids.get(); }
 
+    public void setBids(int bids) { this.bids.set(bids); }
+
+    public IntegerProperty bidsProperty() { return bids; }
+
+    public LocalDateTime getStartTime() { return startTime.get(); }
+
+    public void setStartTime(LocalDateTime startTime) { this.startTime.set(startTime); }
+
+    public ObjectProperty<LocalDateTime> startTimeProperty() { return startTime; }
+
+    public LocalDateTime getEndTime() { return endTime.get(); }
+
+    public void setEndTime(LocalDateTime endTime) { this.endTime.set(endTime); }
+
+    public ObjectProperty<LocalDateTime> endTimeProperty() { return endTime; }
+
+    public byte[] getImageBytes() { return imageBytes.get(); }
+
+    public void setImageBytes(byte[] imageBytes) { this.imageBytes.set(imageBytes); }
+
+    public ObjectProperty<byte[]> imageBytesProperty() { return imageBytes; }
+
+    public String getMoreImageUrls() { return moreImageUrls.get(); }
+
+    public void setMoreImageUrls(String moreImageUrls) { this.moreImageUrls.set(moreImageUrls); }
+
+    public StringProperty moreImageUrlsProperty() { return moreImageUrls; }
 }

@@ -20,8 +20,10 @@ public interface Database {
     public void shutdown();
 
     public int insertSaleItemRow (SaleItem saleItem);
-    public int insertSaleItemRow (String itemID, String title, String description, String sellerInfo,
-                                  BigDecimal price, int bids, String endTime, String startTime, byte[] imageBytes);
+    public int insertSaleItemRow (String itemID, String title, String shortDescription, String description,
+                                  String itemDetails,  String condition, String itemUrl, String seller, BigDecimal price,
+                                  String currency, BigDecimal currentBidPrice, int bids, String endTime,
+                                  String startTime, byte[] imageBytes, String moreImageUrls);
     public int deleteSaleItemRow (String itemID);
 
     public ArrayList<SaleItem> getAllSalesItemRows ();

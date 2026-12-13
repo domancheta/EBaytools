@@ -34,8 +34,10 @@ public class DatabaseTest {
         try {
 
             int rows = db.insertSaleItemRow( testid, "another thing", "stuf stuff", "mr. sales",
-                    new BigDecimal(3.99), 5,LocalDateTime.now().toString(), LocalDateTime.now().toString(),
-                    new byte[]{1,2,3,4,5});
+                    "style:fluffy;color:green", "new", "http://example.com/1234",
+                    "seller1", new BigDecimal(6.99), "USD", new BigDecimal(5.00), 5,
+                    LocalDateTime.now().toString(), LocalDateTime.now().toString(), new byte[]{1,2,3,4,5},
+                    "http://example.com/images/1.jpg;http://example.com/images/2.jpg");
             Assertions.assertEquals(1, rows);
         }
         finally {

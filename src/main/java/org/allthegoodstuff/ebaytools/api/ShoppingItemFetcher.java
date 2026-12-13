@@ -25,11 +25,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.CompletableFuture;
 
-/*TODO: More fields to be retrieved - using perl app as reference:
+/*TODO: More fields to be retrieved -
         - image URLs ( There's a gallery url and list of picture urls being returned in api)
         - shipping info (multiple fields)
         bid amount (one of) - in model, this is currentPrice:
-        - current bid
         - winning bid
         - start price
         highest bidder (one of):
@@ -114,7 +113,7 @@ public class ShoppingItemFetcher {
 
         HttpResponse<byte[]> imgResponse = client.send(imgRequest, HttpResponse.BodyHandlers.ofByteArray());
         if (imgResponse.statusCode() == 200) {
-            return imgResponse.body(); // Ready to store in a SQLite BLOB or JavaFX Image
+            return imgResponse.body(); // Ready to store in DB or render to UI
         }
         throw new RuntimeException("Failed to fetch image: HTTP " + imgResponse.statusCode());
     }
@@ -149,8 +148,8 @@ public class ShoppingItemFetcher {
                 };
 
                 logger.error(errorMessage);
-                logger.error("response status code: " + httpStatus + "\n");
-                logger.error("response headers: " + responseHeaders + "\n");
+                logger.error("response status code: {}\n", httpStatus);
+                logger.error("response headers: {}\n", responseHeaders);
 
                 return new FetchItemResult(FetchItemResult.Status.FAILED, errorMessage, null);
             }
@@ -161,7 +160,7 @@ public class ShoppingItemFetcher {
         catch (Exception e) {
             errorMessage = "Error executing request: " + e.getMessage();
             logger.error(errorMessage);
-            logger.error("ebay api fetch request: " + uri);
+            logger.error("ebay api fetch request: {}", uri);
             return new FetchItemResult(FetchItemResult.Status.FAILED, errorMessage, null);
         }
 
@@ -173,16 +172,23 @@ public class ShoppingItemFetcher {
         if (!root.path("errors").isEmpty()) {
             JsonNode errorArray = root.path("errors");
             for (JsonNode errorNode : errorArray) {
-                //TODO: is just the long message sufficient troubleshooting feedback ?
+                //TODO: is just the long message sufficient troubleshooting feedback ? add errorID
                 errorMessage = errorNode.path("longMessage") + "\n" + errorMessage;
             }
 
             logger.error(errorMessage);
-            logger.error("response request: " + uri);
-            logger.error("response body: " + responseBody + "\n");
+            logger.error("response request: {}", uri);
+            logger.error("response body: {}\n", responseBody);
 
             return new FetchItemResult(FetchItemResult.Status.FAILED, errorMessage, null);
         }
+
+        // handle item that is not an auction item (no bid information)
+        int bidCount = (!root.path("bidCount").isEmpty()) ? root.path("bidcount").asInt() : 0;
+
+        BigDecimal currentBidPrice =  (!root.path("currentBidPrice").path("value").isEmpty()) ?
+                new BigDecimal(root.path("currentBidPrice").path("value").asText()) :
+                new BigDecimal(0);
 
         // set item end date value to null if item is not an auction item
         LocalDateTime formattedEndDate = null;
@@ -192,8 +198,15 @@ public class ShoppingItemFetcher {
             formattedEndDate = LocalDateTime.parse(root.path("itemEndDate").asText(), dateFormatter);
 
         String imageUrl = root.path("image").path("imageUrl").asText();
+        byte[] imageBytes = null;
 
-        byte[] imageBytes = downloadImageBytes(imageUrl);
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            try {
+                imageBytes = downloadImageBytes(imageUrl);
+            } catch (Exception e) {
+                logger.warn("Unable to download image for item {}", itemID, e);
+            }
+        }
 
         // read in the additional images
         JsonNode moreImagesArray = root.path("additionalImages");
@@ -207,18 +220,37 @@ public class ShoppingItemFetcher {
         if (!moreImagesUrlList.isEmpty()) {
             moreImagesUrlList.setLength(moreImagesUrlList.length() - 1); // Remove the last semicolon
         }
-        System.out.println("TESTING to add - Additional image URLs:\n " + moreImagesUrlList.toString());
+
+        // read in item details
+        JsonNode itemDetailsArray = root.path("localizedAspects");
+        StringBuilder itemDetailsList = new StringBuilder();
+        if (itemDetailsArray.isArray()) {
+            for (JsonNode currentDetail : itemDetailsArray){
+                itemDetailsList.append(currentDetail.path("name").asText()).append(":")
+                        .append(currentDetail.path("value").asText()).append(";");
+            }
+        }
+        if (!itemDetailsList.isEmpty()) {
+            itemDetailsList.setLength(itemDetailsList.length() - 1); // Remove the last semicolon
+        }
 
 
         SaleItem saleitem = new SaleItem(
                 itemID, root.path("title").asText(),
+                root.path("shortDescription").asText(),
                 root.path("description").asText(),
+                itemDetailsList.toString(),
+                root.path("condition").asText(),
+                root.path("itemWebUrl").asText(),
                 root.path("seller").path("username").asText(),
                 new BigDecimal(root.path("price").path("value").asText()),
-                root.path("bidCount").asInt(),
+                root.path("price").path("currency").asText(),
+                currentBidPrice,
+                bidCount,
                 formattedEndDate,
                 LocalDateTime.parse(root.path("itemCreationDate").asText(), dateFormatter),
-                imageBytes
+                imageBytes,
+                moreImagesUrlList.toString()
                 );
 
         logger.trace("SaleItem created: " + itemID);

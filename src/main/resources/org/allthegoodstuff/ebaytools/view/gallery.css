@@ -1,0 +1,34 @@
+.thumbnail-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.thumbnail-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.thumbnail-item {
+    -fx-padding: 4;
+    -fx-border-color: #dcdcdc;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-background-color: #ffffff;
+    -fx-cursor: hand;
+}
+
+.thumbnail-item:hover {
+    -fx-border-color: #888888;
+}
+
+.thumbnail-item.selected {
+    -fx-border-color: #0066cc;
+    -fx-border-width: 2;
+}
+
+.main-image-container {
+    -fx-background-color: #f9f9f9;
+    -fx-border-color: #eeeeee;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}

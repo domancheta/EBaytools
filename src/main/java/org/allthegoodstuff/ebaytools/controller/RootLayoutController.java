@@ -337,9 +337,7 @@ public class RootLayoutController {
                 if (itemAddable)
                     //    showItemBrowserPage(searchText.getText());
                 {
-                    productPanelController.setProductTitle(candidateWatchlistSaleItem.getTitle());
-                    productPanelController.setProductDescription(candidateWatchlistSaleItem.getDescription());
-                    productPanelController.setProductImageView(candidateWatchlistSaleItem.getImageBytes());
+                    productPanelController.setProductViewElementsInfo(candidateWatchlistSaleItem);
                     getProductPane().setVisible(true);
                     showAddWatchlistButton();
                     hideErrorPane();

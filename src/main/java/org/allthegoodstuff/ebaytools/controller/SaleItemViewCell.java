@@ -6,7 +6,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.layout.AnchorPane;
-import org.allthegoodstuff.ebaytools.EBayToolsMain;
 import org.allthegoodstuff.ebaytools.model.SaleItem;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -59,7 +58,7 @@ public class SaleItemViewCell extends TableCell<SaleItem, SaleItem> {
             //labelPrice.setText(String.valueOf(saleItem.getPrice()));
             labelPrice.setText(Bindings.format("%.2f", saleItem.getPrice()).getValue());
             labelItemId.setText(saleItem.getItemID());
-            labelSeller.setText(saleItem.getSellerInfo());
+            labelSeller.setText(saleItem.getSeller());
 
             setText(null);
             setGraphic(anchorPane);

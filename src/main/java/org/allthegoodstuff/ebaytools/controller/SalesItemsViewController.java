@@ -71,9 +71,8 @@ public abstract class SalesItemsViewController {
             rootLayoutController.hideAddWatchlistButton();
 
             //call to the product page to update its object for the selected item
-            productPanelController.setProductTitle(newSelection.getTitle());
-            productPanelController.setProductDescription(newSelection.getDescription());
-            productPanelController.setProductImageView(db.getSaleItemImage(newSelection.getItemID()));
+            productPanelController.setMainProductImage(db.getSaleItemImage(newSelection.getItemID()));
+            productPanelController.setProductViewElementsInfo(newSelection);
             rootLayoutController.getProductPane().setVisible(true);
             rootLayoutController.hideErrorPane();
 //            rootLayoutController.showItemBrowserPage(newSelection.getItemID());

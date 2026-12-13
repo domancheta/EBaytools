@@ -23,9 +23,11 @@ public class SQLiteDB implements Database{
     private final static Logger logger = LogManager.getLogger("GLOBAL");
 
     // main table column names
-    private final static String cItemID = "itemId",  cTitle = "title", cDescription = "description",
-    cSellerInfo = "sellerInfo", cPrice = "price", cBids = "bids", cEndTime = "endTime", cStartTime = "startTime",
-    cImage = "image";
+    private final static String cItemID = "item_id",  cTitle = "title", cShortDescription = "short_description",
+            cDescription = "description", cItemDetails = "item_details", cCondition = "condition",
+            cItemUrl = "item_url", cSeller = "seller", cPrice = "price", cCurrency = "currency",
+            cCurrentBidPrice = "current_bid_price", cBids = "bids", cEndTime = "end_time", cStartTime = "start_time",
+            cImage = "image", cMoreImageUrls = "more_image_urls";
 
     private static PreparedStatement sthSelectAllSalesItems;
     private static PreparedStatement sthSelectSalesItem;
@@ -59,25 +61,28 @@ public class SQLiteDB implements Database{
             DatabaseMetaData metaData = conn.getMetaData();
             Statement createStatement = getStatement();
 
-            logger.info("Using DB driver " + metaData.getDriverName() + " version " + metaData.getDriverVersion());
+            logger.info("Using DB driver {} version {}", metaData.getDriverName(), metaData.getDriverVersion());
 
             // check existence of main table
             ResultSet rs = metaData.getTables(null, null, mainTableName, null );
             if (rs.next()) {
                 do {
                     if (rs.getString(3).equals(mainTableName))
-                        logger.info("Using existing table " + mainTableName );
+                        logger.info("Using existing table {}", mainTableName);
                 } while (rs.next());
             }
             else {
-                logger.info("Table " + mainTableName + " doesn't exist.  Creating it...");
+                logger.info("Table {} doesn't exist.  Creating it...", mainTableName);
 
                 String qMainTableCreate = "create table if not exists " + mainTableName + "(" + cItemID +
-                        " PRIMARY KEY," + cTitle + ", " + cDescription + ", " + cSellerInfo + ", " +
-                        cPrice + " INTEGER, " + cBids + " INTEGER, " + cEndTime + ", " + cStartTime +
-                        ", " + cImage + " BLOB)";
+                        " PRIMARY KEY, " + cTitle + ", " + cShortDescription+ ", " + cDescription +  ", " +
+                        cItemDetails + ", " + cCondition + ", " + cItemUrl + ", " + cSeller + ", " +
+                        cPrice + " INTEGER, " + cCurrency + ", " + cCurrentBidPrice + " INTEGER, " +
+                        cBids + " INTEGER, " + cEndTime + ", " + cStartTime + ", " + cImage + " BLOB, " +
+                        cMoreImageUrls + ")";
+
                 if ( createStatement.execute( qMainTableCreate ) )
-                    logger.info("Table " + mainTableName + " created successfully!");
+                    logger.info("Table {} created successfully!", mainTableName);
             }
 
         } catch (SQLException se) {
@@ -89,11 +94,11 @@ public class SQLiteDB implements Database{
         logger.info("Initializing DB prepared statements...");
         try {
             sthSelectAllSalesItems = conn.prepareStatement("SELECT * FROM " + mainTableName);
-            sthSelectSalesItem = conn.prepareStatement("SELECT * FROM " + mainTableName + " WHERE itemID = ?");
-            sthSelectSalesItemImage = conn.prepareStatement("SELECT " + cImage + " FROM " + mainTableName + " WHERE itemID = ?");
+            sthSelectSalesItem = conn.prepareStatement("SELECT * FROM " + mainTableName + " WHERE item_id = ?");
+            sthSelectSalesItemImage = conn.prepareStatement("SELECT " + cImage + " FROM " + mainTableName + " WHERE item_id = ?");
             stInsertSalesItem = conn.prepareStatement("INSERT OR REPLACE INTO " + mainTableName
-                                + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            sthDeleteSalesItem = conn.prepareStatement("DELETE FROM " + mainTableName + " WHERE itemID = ?");
+                                + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            sthDeleteSalesItem = conn.prepareStatement("DELETE FROM " + mainTableName + " WHERE item_id = ?");
             logger.info("Prepared statements created successfully...");
         } catch (SQLException se) {
             logger.error(se.getMessage());
@@ -116,20 +121,33 @@ public class SQLiteDB implements Database{
     }
 
 
-    public int insertSaleItemRow (String itemID, String title, String description, String sellerInfo,
-                                  BigDecimal price, int bids, String endTime, String startTime, byte[] imageBytes) {
+    public int insertSaleItemRow (String itemID, String title, String shortDescription, String description,
+                                  String itemDetails, String condition, String itemUrl, String seller, BigDecimal price,
+                                  String currency, BigDecimal currentBidPrice, int bids,
+                                  String endTime, String startTime, byte[] imageBytes, String moreImageUrls) {
         try {
             stInsertSalesItem.setString(1, itemID);
             stInsertSalesItem.setString(2, title);
-            stInsertSalesItem.setString(3, description);
-            stInsertSalesItem.setString(4, sellerInfo);
+            stInsertSalesItem.setString(3, shortDescription);
+            stInsertSalesItem.setString(4, description);
+            stInsertSalesItem.setString(5, itemDetails);
+            stInsertSalesItem.setString(6, condition);
+            stInsertSalesItem.setString(7, itemUrl);
+            stInsertSalesItem.setString(8, seller);
             // convert big decimal to int
-            int packedInt = price.scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(5, packedInt);
-            stInsertSalesItem.setInt(6, bids);
-            stInsertSalesItem.setString(7, endTime);
-            stInsertSalesItem.setString(8, startTime);
-            stInsertSalesItem.setBytes(9, imageBytes);
+            int pricePacked = price.scaleByPowerOfTen(4).intValue();
+            stInsertSalesItem.setInt(9, pricePacked);
+            stInsertSalesItem.setString(10, currency);
+            int currBidPricePacked = currentBidPrice.scaleByPowerOfTen(4).intValue();
+            stInsertSalesItem.setInt(11, currBidPricePacked);
+            stInsertSalesItem.setInt(12, bids);
+            if (endTime != null)
+                stInsertSalesItem.setString(13, endTime);
+            else
+                stInsertSalesItem.setNull(13, Types.VARCHAR);
+            stInsertSalesItem.setString(14, startTime);
+            stInsertSalesItem.setBytes(15, imageBytes);
+            stInsertSalesItem.setString(16, moreImageUrls);
 
             return stInsertSalesItem.executeUpdate();
 
@@ -145,19 +163,27 @@ public class SQLiteDB implements Database{
         try {
             stInsertSalesItem.setString(1, saleItem.getItemID());
             stInsertSalesItem.setString(2, saleItem.getTitle());
-            stInsertSalesItem.setString(3, saleItem.getDescription());
-            stInsertSalesItem.setString(4, saleItem.getSellerInfo());
+            stInsertSalesItem.setString(3, saleItem.getShortDescription());
+            stInsertSalesItem.setString(4, saleItem.getDescription());
+            stInsertSalesItem.setString(5, saleItem.getItemDetails());
+            stInsertSalesItem.setString(6, saleItem.getCondition());
+            stInsertSalesItem.setString(7, saleItem.getItemUrl());
+            stInsertSalesItem.setString(8, saleItem.getSeller());
             // convert big decimal to int
             int packedInt = saleItem.getPrice().scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(5, packedInt);
-            stInsertSalesItem.setInt(6, saleItem.getBids());
+            stInsertSalesItem.setInt(9, packedInt);
+            stInsertSalesItem.setString(10, saleItem.getCurrency());
+            int bidPricePacked = saleItem.getPrice().scaleByPowerOfTen(4).intValue();
+            stInsertSalesItem.setInt(11, bidPricePacked);
+            stInsertSalesItem.setInt(12, saleItem.getBids());
             LocalDateTime endTime = saleItem.getEndTime();
             if (endTime != null)
-                stInsertSalesItem.setString(7, endTime.toString());
+                stInsertSalesItem.setString(13, endTime.toString());
             else
-                stInsertSalesItem.setNull(7, Types.VARCHAR);
-            stInsertSalesItem.setString(8, saleItem.getStartTime().toString());
-            stInsertSalesItem.setBytes(9, saleItem.getImageBytes());
+                stInsertSalesItem.setNull(13, Types.VARCHAR);
+            stInsertSalesItem.setString(14, saleItem.getStartTime().toString());
+            stInsertSalesItem.setBytes(15, saleItem.getImageBytes());
+            stInsertSalesItem.setString(16, saleItem.getMoreImageUrls());
 
             return stInsertSalesItem.executeUpdate();
 
@@ -189,14 +215,24 @@ public class SQLiteDB implements Database{
 
             if (rs.next()) {
                 String title = rs.getString(cTitle);
+                String shortDescription = rs.getString(cShortDescription);
                 String description = rs.getString(cDescription);
-                String sellerInfo = rs.getString(cSellerInfo);
+                String itemDetails = rs.getString(cItemDetails);
+                String condition = rs.getString(cCondition);
+                String itemUrl = rs.getString(cItemUrl);
+                String seller = rs.getString(cSeller);
                 BigDecimal price = new BigDecimal(rs.getInt(cPrice)).scaleByPowerOfTen(-4);
+                String currency = rs.getString(cCurrency);
+                BigDecimal currentBidPrice = new BigDecimal(rs.getInt(cCurrentBidPrice)).scaleByPowerOfTen(-4);
                 int bids = rs.getInt(cBids);
-                LocalDateTime endTime = rs.getString(cEndTime) != null ? LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
+                LocalDateTime endTime = rs.getString(cEndTime) != null ?
+                            LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
                 LocalDateTime startTime = LocalDateTime.parse(rs.getString(cStartTime), DateTimeFormatter.ISO_DATE_TIME);
+                String moreImageUrls = rs.getString(cMoreImageUrls);
 
-                saleItem = new SaleItem(itemID, title, description, sellerInfo, price, bids, endTime, startTime, null);
+                saleItem = new SaleItem(itemID, title, shortDescription, description,  itemDetails, condition,
+                        itemUrl, seller, price, currency, currentBidPrice, bids, endTime, startTime,
+                        null, moreImageUrls );
             }
         } catch (SQLException se) {
             logger.error(se.getMessage());
@@ -208,8 +244,9 @@ public class SQLiteDB implements Database{
     public ArrayList<SaleItem> getAllSalesItemRows () {
         ArrayList<SaleItem> saleItems = new ArrayList<SaleItem>();
 
-        String itemId, title, description, sellerInfo;
-        BigDecimal price;
+        String itemID, title, shortDescription, description, itemDetails, condition, itemUrl, seller,
+                currency, moreImageUrls;
+        BigDecimal price, currentBidPrice;
         int bids;
         LocalDateTime endTime, startTime;
 
@@ -217,17 +254,27 @@ public class SQLiteDB implements Database{
             ResultSet rs = sthSelectAllSalesItems.executeQuery();
 
             while (rs.next()) {
-                itemId = rs.getString(cItemID);
+                itemID = rs.getString(cItemID);
                 title = rs.getString(cTitle);
+                shortDescription = rs.getString(cShortDescription);
                 description = rs.getString(cDescription);
-                sellerInfo = rs.getString(cSellerInfo);
+                itemDetails = rs.getString(cItemDetails);
+                condition = rs.getString(cCondition);
+                itemUrl = rs.getString(cItemUrl);
+                seller = rs.getString(cSeller);
                 price = new BigDecimal(rs.getInt(cPrice)).scaleByPowerOfTen(-4);
+                currency = rs.getString(cCurrency);
+                currentBidPrice = new BigDecimal(rs.getInt(cCurrentBidPrice)).scaleByPowerOfTen(-4);
                 bids = rs.getInt(cBids);
-                endTime = rs.getString(cEndTime) != null ? LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
+                endTime = rs.getString(cEndTime) != null ?
+                        LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
                 startTime = LocalDateTime.parse(rs.getString(cStartTime), DateTimeFormatter.ISO_DATE_TIME);
+                moreImageUrls = rs.getString(cMoreImageUrls);
 
                 //todo: image blob value null - maybe not good to store image in the array due to memory usage
-                saleItems.add ( new SaleItem(itemId, title, description, sellerInfo, price, bids, endTime, startTime, null ));
+                saleItems.add ( new SaleItem(itemID, title, shortDescription, description,  itemDetails, condition,
+                                itemUrl, seller, price, currency, currentBidPrice, bids, endTime, startTime,
+                        null, moreImageUrls ));
             }
         } catch (SQLException se) {
             logger.error(se.getMessage());
