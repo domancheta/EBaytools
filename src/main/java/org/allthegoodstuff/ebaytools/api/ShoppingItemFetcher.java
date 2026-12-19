@@ -184,7 +184,7 @@ public class ShoppingItemFetcher {
         }
 
         // handle item that is not an auction item (no bid information)
-        int bidCount = (!root.path("bidCount").isEmpty()) ? root.path("bidcount").asInt() : 0;
+        int bidCount = root.path("bidCount").asInt(0);
 
         BigDecimal currentBidPrice =  (!root.path("currentBidPrice").path("value").isEmpty()) ?
                 new BigDecimal(root.path("currentBidPrice").path("value").asText()) :
@@ -192,7 +192,7 @@ public class ShoppingItemFetcher {
 
         // set item end date value to null if item is not an auction item
         LocalDateTime formattedEndDate = null;
-        if(root.path("itemEndDate").isEmpty())
+        if(root.path("itemEndDate").isMissingNode())
             formattedEndDate = null;
         else
             formattedEndDate = LocalDateTime.parse(root.path("itemEndDate").asText(), dateFormatter);
@@ -222,24 +222,13 @@ public class ShoppingItemFetcher {
         }
 
         // read in item details
-        JsonNode itemDetailsArray = root.path("localizedAspects");
-        StringBuilder itemDetailsList = new StringBuilder();
-        if (itemDetailsArray.isArray()) {
-            for (JsonNode currentDetail : itemDetailsArray){
-                itemDetailsList.append(currentDetail.path("name").asText()).append(":")
-                        .append(currentDetail.path("value").asText()).append(";");
-            }
-        }
-        if (!itemDetailsList.isEmpty()) {
-            itemDetailsList.setLength(itemDetailsList.length() - 1); // Remove the last semicolon
-        }
-
+        String itemDetailsArray = String.valueOf(root.path("localizedAspects"));
 
         SaleItem saleitem = new SaleItem(
                 itemID, root.path("title").asText(),
                 root.path("shortDescription").asText(),
                 root.path("description").asText(),
-                itemDetailsList.toString(),
+                itemDetailsArray,
                 root.path("condition").asText(),
                 root.path("itemWebUrl").asText(),
                 root.path("seller").path("username").asText(),
@@ -253,13 +242,13 @@ public class ShoppingItemFetcher {
                 moreImagesUrlList.toString()
                 );
 
-        logger.trace("SaleItem created: " + itemID);
-        logger.trace("bid count: " + root.path("bidCount").asInt() + "\n");
-        logger.trace("creation date: " + root.path("itemCreationDate").asText() + "\n");
-        logger.trace("end date: " + root.path("itemEndDate").asText() + "\n");
-        logger.trace("response headers: " + responseHeaders + "\n");
-        logger.trace("response body: " + responseBody + "\n");
-        logger.trace("request url: " + uri + "\n");
+        logger.trace("SaleItem created: {}", itemID);
+        logger.trace("bid count: {}", root.path("bidCount").asInt());
+        logger.trace("creation date: {}", root.path("itemCreationDate").asText());
+        logger.trace("end date: {}", root.path("itemEndDate").asText());
+        logger.trace("response headers: {}", responseHeaders);
+        logger.trace("response body: {}", responseBody);
+        logger.trace("request url: {}\n", uri);
 
         return new FetchItemResult(FetchItemResult.Status.SUCCEEDED, null, saleitem);
 
@@ -271,7 +260,7 @@ public class ShoppingItemFetcher {
 
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(uri))
+                .uri(URI.create(uri.replace("|", "%7C")))
                 .build();
 
         return client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
