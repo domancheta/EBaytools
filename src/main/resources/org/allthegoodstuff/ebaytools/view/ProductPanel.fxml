@@ -11,7 +11,7 @@
     <content>
         <BorderPane>
             <padding>
-                <Insets bottom="24" left="24" right="24" top="16" />
+                <Insets bottom="10.0" left="16.0" right="16.0" top="8.0" />
             </padding>
 
             <!-- TOP: Breadcrumbs / Header (placeholder - suggested by gemini -->
@@ -24,7 +24,7 @@
 
             <!-- CENTER: Two-Column Hero Section -->
             <center>
-                <GridPane hgap="32" vgap="16">
+                <GridPane hgap="16.0" vgap="16.0">
                     <columnConstraints>
                         <!-- Column 0: Media (55%) -->
                         <ColumnConstraints hgrow="ALWAYS" percentWidth="55" />
@@ -33,16 +33,16 @@
                     </columnConstraints>
 
                     <!-- LEFT COLUMN: Thumbnail Gallery + Main Image -->
-                    <HBox spacing="12" styleClass="product-gallery" stylesheets="@gallery.css" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <HBox maxHeight="-Infinity" spacing="12.0" styleClass="product-gallery" stylesheets="@gallery.css" GridPane.columnIndex="0" GridPane.rowIndex="0">
                         <!-- Vertical Thumbnail Strip -->
-                        <ScrollPane hbarPolicy="NEVER" prefHeight="400.0" prefWidth="95.0" styleClass="thumbnail-scroll" vbarPolicy="AS_NEEDED">
+                        <ScrollPane hbarPolicy="NEVER" minWidth="95.0" prefHeight="400.0" prefWidth="95.0" styleClass="thumbnail-scroll" vbarPolicy="AS_NEEDED">
                             <content>
                                 <VBox fx:id="thumbnailGalleryBox" alignment="TOP_CENTER" minWidth="70" prefWidth="70" spacing="8" />
                             </content>
                         </ScrollPane>
 
                         <!-- Main Image Container -->
-                        <StackPane fx:id="imageContainer" styleClass="main-image-container" HBox.hgrow="ALWAYS">
+                        <StackPane fx:id="imageContainer" maxHeight="400.0" minHeight="400.0" prefHeight="400.0" styleClass="main-image-container" HBox.hgrow="ALWAYS">
 <!--                                   style="-fx-border-color: #e0e0e0; -fx-background-color: #ffffff;">-->
                             <ImageView fx:id="productImageView" fitHeight="400" fitWidth="400" preserveRatio="true" />
                         </StackPane>
@@ -50,41 +50,45 @@
 
                     <!-- RIGHT COLUMN: Title, Price, Variants, Buy Box -->
                     <VBox spacing="14" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                  <Hyperlink fx:id="linkItemId" text="Hyperlink">
+                     <font>
+                        <Font size="10.0" />
+                     </font>
+                  </Hyperlink>
 <!--                        <Label fx:id="productTitle" text="Product Item Title Goes Here"
                                wrapText="true" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>-->
-                        <TextArea fx:id="productTitle" editable="false" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-width: 0;" text="Product Item Title Goes Here" wrapText="true" />
-<!--                        <TextArea fx:id="productTitle" editable="false" maxHeight="-Infinity" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-background-color: transparent" text="Product Item Title Goes Here" wrapText="true" />-->
+                        <TextArea fx:id="productTitle" editable="false" maxHeight="-Infinity" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-opacity: 100; -fx-padding: 0; -fx-pref-width: 0;" text="Product Item Title Goes Here" wrapText="true" />
 
                         <HBox alignment="CENTER_LEFT" spacing="30.0">
                             <Label fx:id="productPrice" style="-fx-font-weight: bold;" text="149.99">
                         <font>
-                           <Font name="System Font" size="13.0" />
+                           <Font name="System Bold" size="16.0" />
                         </font></Label>
-                            <Label fx:id="productBids" />
-                            <Label fx:id="productCondition" />
+                            <Label fx:id="productBids" text="Bids: " />
+                            <Label fx:id="productCondition" text="Condition: " />
                             <VBox.margin>
                                 <Insets left="5.0" right="5.0" />
                             </VBox.margin>
                         </HBox>
 
-
                         <Separator />
 
                         <!-- Action Controls -->
-<!--                        <HBox spacing="10" alignment="CENTER_LEFT">
-                            <Label text="Qty:"/>
-                            <Spinner fx:id="quantitySpinner" prefWidth="75"/>
-                            <Button fx:id="buyNowButton" text="Buy It Now" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Button fx:id="addToCartButton" text="Add to Cart" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label fx:id="labelSeller" text="Seller: " />
+                            <Label fx:id="labelEndTime" text="Auction ends: " />
+<!--                            <Spinner fx:id="quantitySpinner" prefWidth="75" />
+                            <Button fx:id="buyNowButton" maxWidth="Infinity" text="Buy It Now" HBox.hgrow="ALWAYS" />
+                            <Button fx:id="addToCartButton" maxWidth="Infinity" text="Add to Cart" HBox.hgrow="ALWAYS" />-->
                         </HBox>
 
-                        <Separator/>-->
+                        <Separator />
 
                         <!-- Key Bullet Highlights -->
                         <VBox fx:id="highlightsBox" spacing="6">
                             <Label style="-fx-font-weight: bold;" text="About this item" />
 
-                            <Label fx:id="shortDescription" style="-fx-font-weight: bold; -fx-background-color: transparent; " text="short description" wrapText="true" />
+                            <Label fx:id="shortDescription" maxHeight="26.0" style="-fx-font-weight: bold; -fx-background-color: transparent; " text="short description" wrapText="true" />
                         </VBox>
                     </VBox>
                <rowConstraints>
@@ -95,8 +99,8 @@
 
             <!-- BOTTOM: Full Description & Specifications -->
             <bottom>
-                <VBox spacing="12">
-                    <padding><Insets top="28" /></padding>
+                <VBox spacing="12.0">
+                    <padding><Insets top="12.0" /></padding>
                     <TabPane tabClosingPolicy="UNAVAILABLE">
                         <Tab text="Description">
                             <VBox spacing="10">
@@ -105,7 +109,7 @@
                             </VBox>
                         </Tab>
                         <Tab text="Item Specifics">
-                            <GridPane fx:id="specsGrid" hgap="20" vgap="8">
+                            <GridPane fx:id="itemDetailsGrid" hgap="20" vgap="8">
                                 <padding><Insets bottom="12" left="12" right="12" top="12" /></padding>
                             </GridPane>
                         </Tab>
