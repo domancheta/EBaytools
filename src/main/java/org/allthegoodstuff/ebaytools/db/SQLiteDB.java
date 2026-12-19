@@ -134,12 +134,13 @@ public class SQLiteDB implements Database{
             stInsertSalesItem.setString(6, condition);
             stInsertSalesItem.setString(7, itemUrl);
             stInsertSalesItem.setString(8, seller);
-            // convert big decimal to int
-            int pricePacked = price.scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(9, pricePacked);
+            // convert big decimal to long
+            //int pricePacked = price.scaleByPowerOfTen(4).intValue();
+            long pricePacked = price.scaleByPowerOfTen(4).longValueExact();
+            stInsertSalesItem.setLong(9, pricePacked);
             stInsertSalesItem.setString(10, currency);
-            int currBidPricePacked = currentBidPrice.scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(11, currBidPricePacked);
+            long currBidPricePacked = currentBidPrice.scaleByPowerOfTen(4).longValueExact();
+            stInsertSalesItem.setLong(11, currBidPricePacked);
             stInsertSalesItem.setInt(12, bids);
             if (endTime != null)
                 stInsertSalesItem.setString(13, endTime);
@@ -169,12 +170,12 @@ public class SQLiteDB implements Database{
             stInsertSalesItem.setString(6, saleItem.getCondition());
             stInsertSalesItem.setString(7, saleItem.getItemUrl());
             stInsertSalesItem.setString(8, saleItem.getSeller());
-            // convert big decimal to int
-            int packedInt = saleItem.getPrice().scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(9, packedInt);
+            // convert big decimal to long
+            long packedLong = saleItem.getPrice().scaleByPowerOfTen(4).longValueExact();
+            stInsertSalesItem.setLong(9, packedLong);
             stInsertSalesItem.setString(10, saleItem.getCurrency());
-            int bidPricePacked = saleItem.getPrice().scaleByPowerOfTen(4).intValue();
-            stInsertSalesItem.setInt(11, bidPricePacked);
+            long bidPricePacked = saleItem.getPrice().scaleByPowerOfTen(4).longValueExact();
+            stInsertSalesItem.setLong(11, bidPricePacked);
             stInsertSalesItem.setInt(12, saleItem.getBids());
             LocalDateTime endTime = saleItem.getEndTime();
             if (endTime != null)
@@ -221,9 +222,9 @@ public class SQLiteDB implements Database{
                 String condition = rs.getString(cCondition);
                 String itemUrl = rs.getString(cItemUrl);
                 String seller = rs.getString(cSeller);
-                BigDecimal price = new BigDecimal(rs.getInt(cPrice)).scaleByPowerOfTen(-4);
+                BigDecimal price = new BigDecimal(rs.getLong(cPrice)).scaleByPowerOfTen(-4);
                 String currency = rs.getString(cCurrency);
-                BigDecimal currentBidPrice = new BigDecimal(rs.getInt(cCurrentBidPrice)).scaleByPowerOfTen(-4);
+                BigDecimal currentBidPrice = new BigDecimal(rs.getLong(cCurrentBidPrice)).scaleByPowerOfTen(-4);
                 int bids = rs.getInt(cBids);
                 LocalDateTime endTime = rs.getString(cEndTime) != null ?
                             LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
@@ -262,9 +263,9 @@ public class SQLiteDB implements Database{
                 condition = rs.getString(cCondition);
                 itemUrl = rs.getString(cItemUrl);
                 seller = rs.getString(cSeller);
-                price = new BigDecimal(rs.getInt(cPrice)).scaleByPowerOfTen(-4);
+                price = new BigDecimal(rs.getLong(cPrice)).scaleByPowerOfTen(-4);
                 currency = rs.getString(cCurrency);
-                currentBidPrice = new BigDecimal(rs.getInt(cCurrentBidPrice)).scaleByPowerOfTen(-4);
+                currentBidPrice = new BigDecimal(rs.getLong(cCurrentBidPrice)).scaleByPowerOfTen(-4);
                 bids = rs.getInt(cBids);
                 endTime = rs.getString(cEndTime) != null ?
                         LocalDateTime.parse(rs.getString(cEndTime), DateTimeFormatter.ISO_DATE_TIME) : null;
