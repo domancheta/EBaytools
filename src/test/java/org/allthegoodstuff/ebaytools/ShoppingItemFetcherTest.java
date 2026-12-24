@@ -22,7 +22,7 @@ class ShoppingItemFetcherTest {
 
     @Test
     void getSingleAuctionItemTest() {
-        String itemID = "402323900275";
+        String itemID = "315226579864";
         FetchItemResult rs;
 
         try {
@@ -38,7 +38,7 @@ class ShoppingItemFetcherTest {
 
     @Test
     void getSingleAuctionItemBidsTest() {
-        String itemID = "264787227715";
+        String itemID = "860215872710";
         FetchItemResult rs;
 
         try {
@@ -76,11 +76,12 @@ class ShoppingItemFetcherTest {
     // todo: add test for identifying expired sale items, i.e.,
 
 
-    @Test
+/*     @Test
     // todo: convert following to follow format of synchronized format.
     //  call common code in separate private function
-    void getSingleItemAsyncTest() {
-        String itemID = "402323900275";
+    //todo: not using getSingleItemAsync in product for now.  uncomment if it will be used (or remove this altogether)
+   void getSingleItemAsyncTest() {
+        String itemID = "315226579864";
         CompletableFuture<String> rs;
 
         try {
@@ -91,5 +92,5 @@ class ShoppingItemFetcherTest {
         catch (Exception e) {
             e.printStackTrace();
         }
-    }
+    }*/
 }

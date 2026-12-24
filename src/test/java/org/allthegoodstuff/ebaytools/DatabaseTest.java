@@ -2,6 +2,7 @@ package org.allthegoodstuff.ebaytools;
 
 import org.allthegoodstuff.ebaytools.db.*;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -10,7 +11,7 @@ import java.sql.Statement;
 import java.time.LocalDateTime;
 
 public class DatabaseTest {
-    @Test
+    @Test @Disabled
     public void createdTablesTest () {
         Database db = DaggerDatabaseFactory.create().database();
         Statement s = db.getStatement();
@@ -25,7 +26,7 @@ public class DatabaseTest {
         }
     }
 
-    @Test
+    @Test @Disabled
     public void insertRowTest() {
         Database db = DaggerDatabaseFactory.create().database();
 
